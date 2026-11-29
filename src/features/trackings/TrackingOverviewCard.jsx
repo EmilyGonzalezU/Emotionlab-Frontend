@@ -34,6 +34,7 @@ export default function TrackingOverviewCard({
   trackingId,
   trackingCode,
   createdAt,
+  createdBy,
   demographics,
   sessions = [],
   evolution = [],
@@ -70,6 +71,7 @@ export default function TrackingOverviewCard({
 
       <div className="el-tracking-summary-meta">
         <div><span>Creado</span><strong>{formatChileInstant(createdAt) || "Sin fecha"}</strong></div>
+        <div><span>Seguimiento creado por</span><strong>{createdBy || "No identificado"}</strong></div>
         <div><span>Estado de los registros</span><strong>{loading ? <SkeletonLine width={100} /> : sessions.length === 0 ? "Sin sesiones" : completeRecords ? "Datos disponibles" : "Revisión de datos"}</strong></div>
         <div><span>Consistencia demográfica</span><strong className={`status-${demographics?.status || "insufficient"}`}>{loading ? <SkeletonLine width={125} /> : demographics?.label || "Información insuficiente"}</strong></div>
         {trackingId && <Link className="el-tracking-detail-link" to={`/teacher/experiencias/${encodeURIComponent(trackingId)}`}><span>Ver detalle</span><FiArrowRight aria-hidden="true" /></Link>}
@@ -107,6 +109,7 @@ export default function TrackingOverviewCard({
                         <strong>Experiencia {index + 1}</strong>
                         <code className="el-tracking-session-id" title={session.session_id}>{session.session_id}</code>
                         <span>{sessionDate(session)}</span>
+                        <span>Sesión tomada por: {session.owner_name || "No identificado"}</span>
                         <V8SessionResult session={session} />
                       </span>
                       <span className="el-tracking-session-side">

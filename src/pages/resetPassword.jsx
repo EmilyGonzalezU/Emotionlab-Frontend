@@ -5,6 +5,7 @@ import { getApiUrl } from "../config/api.js";
 import { validateNewPassword } from "../lib/passwordPolicy.js";
 import PasswordField from "../ui/PasswordField.jsx";
 import PasswordChecklist from "../ui/PasswordChecklist.jsx";
+import "./resetPassword.css";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -139,8 +140,8 @@ export default function ResetPassword() {
 
   if (!tieneAcceso) {
     return (
-      <div className="login-container">
-        <div className="login-card" style={{ textAlign: "center" }}>
+      <div className="el-reset-page">
+        <div className="el-reset-card el-reset-denied" style={{ textAlign: "center" }}>
           <h2>Acceso Denegado</h2>
           <p>No se encontraron datos de seguridad. Por favor, inicia sesión o solicita un nuevo enlace.</p>
           <button type="button" onClick={() => navigate('/', { replace: true })}
@@ -152,8 +153,8 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="login-container">
-      <div className="login-card">
+    <div className="el-reset-page">
+      <div className="el-reset-card">
         <h2 style={{ marginBottom: '10px' }}>Crear nueva contraseña</h2>
 
         {/* MENSAJE ESPECIAL SI VIENE DE RECUPERACIÓN */}

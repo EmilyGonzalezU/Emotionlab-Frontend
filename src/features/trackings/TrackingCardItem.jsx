@@ -55,6 +55,7 @@ export default function TrackingCardItem({ tracking, reloadRequest, busy, onAdd,
       trackingId={tracking.tracking_id}
       trackingCode={tracking.tracking_code}
       createdAt={tracking.created_at}
+      createdBy={tracking.creator_name}
       sessions={sessions}
       evolution={evolution?.sessions || []}
       demographics={validateTrackingDemographics(sessions, detailsById)}

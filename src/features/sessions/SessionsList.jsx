@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { FiSearch, FiChevronLeft, FiChevronRight, FiInbox, FiRefreshCw, FiInfo, FiCheck, FiX } from "react-icons/fi";
+import { FiSearch, FiChevronLeft, FiChevronRight, FiInbox, FiRefreshCw, FiInfo, FiCheck, FiX, FiTrash2, FiUser } from "react-icons/fi";
 import PageHeader from "../../ui/PageHeader.jsx";
 import Button from "../../ui/Button.jsx";
 import Badge from "../../ui/Badge.jsx";
@@ -12,6 +12,9 @@ import toast from "react-hot-toast";
 import { useMyReportRequests } from "../reports/useReports.js";
 import { procesarSesionRaw } from "./sessionListHelpers.js";
 import { getV8SessionSummary } from "./sessionModelDisplay.js";
+import { deleteSession } from "./sessionsApi.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import ConfirmationDialog from "../../ui/ConfirmationDialog.jsx";
 import V8CaptureSummary from "./V8CaptureSummary.jsx";
 import SessionsFilters from "./SessionsFilters.jsx";
 import "./SessionsList.css";
@@ -32,6 +35,7 @@ const ESTADOS_EXPERIENCIA_ACTIVA = ["capturing", "finalizing", "importing"];
  */
 export default function SessionsList() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const fechaFiltroUrl = searchParams.get("fecha");
 
@@ -50,6 +54,8 @@ export default function SessionsList() {
   const [captureState, setCaptureState] = useState("idle");
   const [captureError, setCaptureError] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [deletingSession, setDeletingSession] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const requestBusy = React.useRef(false);
 
   const handleRefrescar = async () => {
@@ -228,6 +234,22 @@ export default function SessionsList() {
     setFechaHasta("");
   };
 
+  const currentUid = String(user?.uid || user?.id || "");
+  const confirmDeleteSession = async () => {
+    if (!deletingSession || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteSession(deletingSession.session_id);
+      toast.success("La sesión fue eliminada.");
+      setDeletingSession(null);
+      await refetchSessions();
+    } catch (error) {
+      toast.error(error?.message || "No se pudo eliminar la sesión.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="el-sessions-list">
       <PageHeader
@@ -267,7 +289,7 @@ export default function SessionsList() {
 
       <section className="el-sessions-table-card">
         {isLoading ? (
-          <SkeletonRows rows={6} columns={4} />
+          <SkeletonRows rows={6} columns={6} />
         ) : isError ? (
           <EmptyState
             title="No se pudieron obtener las sesiones"
@@ -288,6 +310,8 @@ export default function SessionsList() {
                   <th>Estado</th>
                   <th>Cálculo con IA</th>
                   <th>ID de sesión</th>
+                  <th>Sesión tomada por</th>
+                  <th>Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -304,6 +328,24 @@ export default function SessionsList() {
                     <td><Badge tone={sesion.estadoSesionLabel === "Completada" ? "success" : sesion.estadoSesionLabel === "Error de procesamiento" ? "warning" : "neutral"}>{sesion.estadoSesionLabel}</Badge></td>
                     <td><Badge tone={getV8SessionSummary(sesion._raw).statusTone}>{sesion.analisisLabel}</Badge></td>
                     <td className="el-sessions-table-id">{sesion.id}</td>
+                    <td>
+                      <span className="el-session-owner-chip">
+                        <span className="el-session-owner-avatar" aria-hidden="true"><FiUser /></span>
+                        <span>{sesion._raw?.owner_name || "No identificado"}</span>
+                      </span>
+                    </td>
+                    <td>
+                      {currentUid && String(sesion._raw?.owner_id || "") === currentUid && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          icon={FiTrash2}
+                          aria-label={`Eliminar sesión ${sesion.id}`}
+                          onClick={(event) => { event.stopPropagation(); setDeletingSession(sesion._raw); }}
+                          onKeyDown={(event) => event.stopPropagation()}
+                        >Eliminar</Button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -386,6 +428,16 @@ export default function SessionsList() {
           </>}
         </section>
       </div>}
+      <ConfirmationDialog
+        open={Boolean(deletingSession)}
+        title="Eliminar sesión"
+        message="Esta acción eliminará la sesión y sus datos asociados. No se puede deshacer. Solo el especialista que la tomó puede realizarla."
+        confirmLabel="Eliminar sesión"
+        tone="danger"
+        loading={deleting}
+        onCancel={() => setDeletingSession(null)}
+        onConfirm={confirmDeleteSession}
+      />
     </div>
   );
 }

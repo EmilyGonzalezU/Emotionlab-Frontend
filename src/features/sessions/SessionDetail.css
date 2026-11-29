@@ -571,6 +571,27 @@
   color: var(--color-ink-soft);
 }
 
+.el-session-detail-owner-value {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 5px 11px 5px 6px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-soft-line);
+  border-radius: var(--radius-pill, 999px);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.el-session-detail-owner-value .el-session-owner-avatar {
+  width: 27px;
+  height: 27px;
+  flex-basis: 27px;
+}
+
 .el-session-detail-fact-wide {
   grid-column: 1 / -1;
 }

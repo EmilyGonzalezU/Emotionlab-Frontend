@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   FiArrowLeft,
   FiRefreshCw,
+  FiTrash2,
+  FiUser,
 } from "react-icons/fi";
 
 import PageHeader from "../../ui/PageHeader.jsx";
@@ -10,11 +13,15 @@ import Button from "../../ui/Button.jsx";
 import Badge from "../../ui/Badge.jsx";
 import EmptyState from "../../ui/EmptyState.jsx";
 import { SkeletonPage } from "../../ui/LoadingState.jsx";
+import ConfirmationDialog from "../../ui/ConfirmationDialog.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import toast from "react-hot-toast";
 
 import { useSessionDetail } from "./useSessions.js";
 
 import AiResultCard from "./AiResultCard.jsx";
 import { isV8Model } from "./sessionModelDisplay.js";
+import { deleteSession } from "./sessionsApi.js";
 
 import { formatChileInstant, getExperiencePayloads, getResponsesForDisplay } from "./sessionDisplay.js";
 import { chronologicalEvents, describeSessionEvent, formatElapsed, groupOriginalResponses, nonPersonalOriginalResponses } from "./sessionDetailHelpers.js";
@@ -31,6 +38,8 @@ function respuestaOriginalLabel(response) {
 export default function SessionDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   // =========================================================
   // SESIÓN
@@ -48,6 +57,8 @@ export default function SessionDetail() {
   // =========================================================
 
   const [refrescando, setRefrescando] = useState(false);
+  const [confirmarEliminacion, setConfirmarEliminacion] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
 
   // =========================================================
   // DATOS DE LA SESIÓN
@@ -64,6 +75,25 @@ export default function SessionDetail() {
   const eventos = chronologicalEvents(experiencePayloads.flatMap((payload) => Array.isArray(payload?.eventos) ? payload.eventos : []));
   const idSesion =
     sesionData?.session_id || id;
+  const currentUid = String(user?.uid || user?.id || "");
+  const puedeEliminar = Boolean(currentUid && String(sesionData?.owner_id || "") === currentUid);
+  const sesionActiva = ["capturing", "finalizing", "importing"].includes(String(sesionData?.status || sesionData?.estado || "").toLowerCase());
+
+  const eliminarSesion = async () => {
+    if (!puedeEliminar || eliminando) return;
+    setEliminando(true);
+    try {
+      await deleteSession(idSesion);
+      await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      toast.success("La sesión fue eliminada.");
+      navigate("/teacher/sesiones", { replace: true });
+    } catch (error) {
+      toast.error(error?.message || "No se pudo eliminar la sesión.");
+    } finally {
+      setEliminando(false);
+      setConfirmarEliminacion(false);
+    }
+  };
 
   const dificultad =
     sesionData?.difficulty ||
@@ -195,6 +225,7 @@ export default function SessionDetail() {
         title="Detalle de la sesión"
         actions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            {puedeEliminar && <Button variant="danger" size="sm" icon={FiTrash2} disabled={sesionActiva} onClick={() => setConfirmarEliminacion(true)}>Eliminar sesión</Button>}
             <Button
               variant="secondary"
               size="sm"
@@ -241,6 +272,14 @@ export default function SessionDetail() {
               <span>ID de sesión</span>
               <span className="el-session-detail-fact-value">
                 {idSesion}
+              </span>
+            </div>
+
+            <div className="el-session-detail-fact el-session-detail-owner">
+              <span>Sesión tomada por</span>
+              <span className="el-session-detail-fact-value el-session-detail-owner-value">
+                <span className="el-session-owner-avatar" aria-hidden="true"><FiUser /></span>
+                {sesionData?.owner_name || "No identificado"}
               </span>
             </div>
 
@@ -422,6 +461,16 @@ export default function SessionDetail() {
 
       </div>
 
+      <ConfirmationDialog
+        open={confirmarEliminacion}
+        title="Eliminar sesión"
+        message="Esta acción eliminará la sesión y sus datos asociados. No se puede deshacer. Solo el especialista que la tomó puede realizarla."
+        confirmLabel="Eliminar sesión"
+        tone="danger"
+        loading={eliminando}
+        onCancel={() => setConfirmarEliminacion(false)}
+        onConfirm={eliminarSesion}
+      />
     </div>
   );
 }

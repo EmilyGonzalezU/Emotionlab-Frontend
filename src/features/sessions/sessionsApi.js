@@ -39,3 +39,7 @@ export function fetchSessionDetail(id) {
 export function updateSessionStudentName(id, nombre) {
   return api.patch(`/sessions/${id}/name`, { nombre });
 }
+
+export function deleteSession(id) {
+  return api.delete(`/sessions/${encodeURIComponent(id)}`);
+}

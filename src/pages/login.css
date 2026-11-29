@@ -22,7 +22,6 @@ body,
   min-height: 100vh;
   padding: 2rem;
   box-sizing: border-box;
-  /* Usamos tu Azul Oscuro (#0e1c2c) para salvar esos ojos */
   background-color: var(--color-primary-hover);
 }
 
@@ -33,10 +32,10 @@ body,
 .login-card {
   background-color: var(--color-bg-card);
   padding: 3rem;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    0 24px 64px rgba(4, 18, 34, 0.28),
+    0 2px 8px rgba(4, 18, 34, 0.08);
   border: 1px solid var(--color-border);
   width: 100%;
   max-width: 400px;
@@ -55,16 +54,14 @@ body,
 
 .login-brand-mark {
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-accent);
   color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   object-fit: contain;
 }
 
@@ -163,11 +160,11 @@ body,
 /* Botón de ingresar */
 .form-button {
   width: 100%;
-  min-height: var(--control-height);
-  padding: 0 14px;
+  min-height: 46px;
+  padding: 0 16px;
   background-color: var(--color-accent);
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm, 8px);
   color: #ffffff;
   font-size: var(--text-base);
   font-weight: 600;
@@ -178,12 +175,19 @@ body,
   gap: 8px;
   transition:
     background-color 0.2s,
+    box-shadow 0.2s,
     transform 0.1s;
   margin-top: 1rem;
+  box-shadow: none;
 }
 
 .form-button:hover:not(:disabled) {
   background-color: var(--color-accent-strong);
+}
+
+.form-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .form-button:active:not(:disabled) {
@@ -192,6 +196,7 @@ body,
 
 .form-button:disabled {
   background-color: var(--color-disabled);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
